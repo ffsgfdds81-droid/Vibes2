@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibes - Видео платформа</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #ff0050;
+            --secondary-color: #00f2fe;
+            --accent-color: #ff0050;
+            --dark-bg: #000;
+            --light-bg: #f5f5f5;
+            --card-bg: #161616;
+            --card-light: #ffffff;
+            --text-light: #f1f1f1;
+            --text-dark: #333;
+            --text-gray: #aaa;
+            --success-color: #4CAF50;
+            --error-color: #f44336;
+        }
+        
+        /* Варианты названий (раскомментируйте тот, который нравится):
+           --app-name: "Vibes";          (современное, молодежное)
+           --app-name: "ClipWave";       (динамичное)
+           --app-name: "Momentum";       (энергичное)
+           --app-name: "Pulse";          (ритмичное)
+           --app-name: "QuickReel";      (быстрые ролики)
+           --app-name: "SnapFlow";       (плавные снимки)
+           --app-name: "Spark";          (искра)
+        */
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body.light-theme {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+        }
+        
+        /* Auth screens */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1a1a 100%);
+        }
+        
+        .auth-box {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        body.light-theme .auth-box {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .auth-logo-text {
+            font-size: 42px;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .auth-subtitle {
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        /* Новый стиль для названия приложения */
+        .logo-text {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #FF0080, #00D2FF, #FF8A00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradient 3s ease infinite;
+            letter-spacing: -1px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .logo-text::after {
+            content: 'β';
+            position: absolute;
+            top: -8px;
+            right: -20px;
+            font-size: 14px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Более простое название */
+        .simple-logo {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #FF0080, #00D2FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+        
+        /* Минималистичное название */
+        .minimal-logo {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--primary-color);
+            letter-spacing: -1px;
+            position: relative;
+        }
+        
+        .minimal-logo::before {
+            content: '▶';
+            font-size: 20px;
+            margin-right: 8px;
+            color: var(--secondary-color);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px 0;
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .auth-tab.active {
+            color: var(--primary-color);
+        }
+        
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary-color);
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        body.light-theme .form-input {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: var(--text-dark);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(255, 0, 80, 0.2);
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 80, 0.4);
+        }
+        
+        .auth-btn:active {
+            transform: translateY(0);
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+        
+        .form-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: var(--error-color);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success-message {
+            color: var(--success-color);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .user-avatar-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        /* Main app container - hidden by default */
+        .app-container {
+            display: none;
+            max-width: 100vw;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+            z-index: 100;
+        }
+        
+        body.light-theme .header {
+            background: linear-gradient(to bottom, rgba(245,245,245,0.9), transparent);
+        }
+        
+        .logo {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #FF0080, #00D2FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+        
+        .header-tagline {
+            font-size: 10px;
+            color: var(--text-gray);
+            margin-left: 8px;
+            letter-spacing: 0.5px;
+            opacity: 0.7;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .user-profile-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Main video container */
+        .video-container {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 30%);
+        }
+        
+        body.light-theme .video-overlay {
+            background: linear-gradient(to top, rgba(245,245,245,0.7) 0%, transparent 30%);
+        }
+        
+        /* User info */
+        .user-info {
+            position: absolute;
+            bottom: 160px;
+            left: 16px;
+            right: 100px;
+            z-index: 20;
+        }
+        
+        .user-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+        }
+        
+        .username {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .follow-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .follow-btn.following {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        body.light-theme .follow-btn.following {
+            border-color: var(--primary-color);
+        }
+        
+        .video-description {
+            margin: 12px 0;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        
+        .music-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+        
+        body.light-theme .music-info {
+            color: #666;
+        }
+        
+        /* Actions sidebar */
+        .actions-sidebar {
+            position: absolute;
+            bottom: 180px;
+            right: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: center;
+            z-index: 20;
+        }
+        
+        .action-item {
+            text-align: center;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        body.light-theme .action-btn {
+            color: var(--text-dark);
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+            background: rgba(255, 0, 80, 0.2);
+        }
+        
+        .action-btn.liked {
+            color: var(--primary-color);
+        }
+        
+        .action-count {
+            font-size: 12px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+        
+        body.light-theme .action-count {
+            color: var(--text-dark);
+        }
+        
+        /* Comments panel */
+        .comments-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background-color: var(--dark-bg);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        body.light-theme .comments-panel {
+            background-color: white;
+            color: var(--text-dark);
+        }
+        
+        .comments-panel.open {
+            right: 0;
+        }
+        
+        .comments-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        body.light-theme .comments-header {
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .comments-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .close-comments {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        body.light-theme .close-comments {
+            color: var(--text-dark);
+        }
+        
+        .comments-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .comment {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #555, #777);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .comment-content {
+            flex: 1;
+        }
+        
+        .comment-user {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .comment-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        body.light-theme .comment-text {
+            color: var(--text-dark);
+        }
+        
+        .comment-time {
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-top: 4px;
+        }
+        
+        .comment-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        
+        .comment-action {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        
+        .comment-action:hover {
+            color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        body.light-theme .comment-action:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        
+        .comment-input-container {
+            padding: 20px;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 12px;
+        }
+        
+        body.light-theme .comment-input-container {
+            border-top: 1px solid #ddd;
+        }
+        
+        .comment-input {
+            flex: 1;
+            background: #222;
+            border: none;
+            border-radius: 20px;
+            padding: 12px 20px;
+            color: white;
+        }
+        
+        body.light-theme .comment-input {
+            background: #f0f0f0;
+            color: var(--text-dark);
+        }
+        
+        .send-comment {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        /* Share menu */
+        .share-menu {
+            position: fixed;
+            bottom: -300px;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            z-index: 1001;
+            transition: bottom 0.3s ease;
+            padding: 20px;
+        }
+        
+        body.light-theme .share-menu {
+            background-color: white;
+            color: var(--text-dark);
+        }
+        
+        .share-menu.open {
+            bottom: 0;
+        }
+        
+        .share-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .share-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .share-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .share-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .share-icon.facebook {
+            background: #1877f2;
+        }
+        
+        .share-icon.whatsapp {
+            background: #25d366;
+        }
+        
+        .share-icon.telegram {
+            background: #0088cc;
+        }
+        
+        .share-icon.twitter {
+            background: #1da1f2;
+        }
+        
+        .share-icon.link {
+            background: #555;
+        }
+        
+        .share-icon.download {
+            background: var(--primary-color);
+        }
+        
+        .share-option span {
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        /* Settings menu */
+        .settings-menu {
+            position: fixed;
+            bottom: -400px;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            z-index: 1001;
+            transition: bottom 0.3s ease;
+            padding: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        body.light-theme .settings-menu {
+            background-color: white;
+            color: var(--text-dark);
+        }
+        
+        .settings-menu.open {
+            bottom: 0;
+        }
+        
+        .settings-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .settings-section {
+            margin-bottom: 24px;
+        }
+        
+        .settings-section h4 {
+            margin-bottom: 12px;
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+        
+        body.light-theme .settings-section h4 {
+            color: #666;
+        }
+        
+        .settings-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        body.light-theme .settings-option {
+            border-bottom: 1px solid #eee;
+        }
+        
+        .settings-option:last-child {
+            border-bottom: none;
+        }
+        
+        /* Slider styling */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 160px;
+        }
+        
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #444;
+            outline: none;
+        }
+        
+        body.light-theme .slider {
+            background: #ddd;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            min-width: 40px;
+            text-align: right;
+        }
+        
+        /* Toggle switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider-toggle {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #444;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        body.light-theme .slider-toggle {
+            background-color: #ccc;
+        }
+        
+        .slider-toggle:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider-toggle {
+            background-color: var(--primary-color);
+        }
+        
+        input:checked + .slider-toggle:before {
+            transform: translateX(26px);
+        }
+        
+        /* Upload panel */
+        .upload-panel {
+            position: fixed;
+            top: 100vh;
+            left: 0;
+            right: 0;
+            height: 90vh;
+            background-color: var(--dark-bg);
+            z-index: 1002;
+            transition: top 0.4s ease;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        body.light-theme .upload-panel {
+            background-color: white;
+            color: var(--text-dark);
+        }
+        
+        .upload-panel.open {
+            top: 10vh;
+        }
+        
+        .upload-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        body.light-theme .upload-header {
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .upload-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        
+        .upload-area {
+            width: 200px;
+            height: 200px;
+            border: 3px dashed var(--text-gray);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: var(--text-gray);
+        }
+        
+        .upload-progress {
+            width: 80%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        body.light-theme .upload-progress {
+            background: #ddd;
+        }
+        
+        .upload-progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .selected-file-info {
+            margin-top: 20px;
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+        
+        body.light-theme .selected-file-info {
+            color: #666;
+        }
+        
+        /* Video indicators */
+        .video-indicator {
+            position: absolute;
+            top: 80px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            gap: 4px;
+            z-index: 10;
+        }
+        
+        .indicator-dot {
+            height: 3px;
+            flex: 1;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        body.light-theme .indicator-dot {
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .indicator-dot.active {
+            background: var(--primary-color);
+        }
+        
+        .indicator-dot.watched {
+            background: rgba(255,255,255,0.7);
+        }
+        
+        body.light-theme .indicator-dot.watched {
+            background: rgba(0,0,0,0.5);
+        }
+        
+        /* Overlay for modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+        
+        .modal-overlay.active {
+            display: block;
+        }
+        
+        /* Navigation hint */
+        .navigation-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.7;
+            z-index: 10;
+        }
+        
+        body.light-theme .navigation-hint {
+            color: var(--text-dark);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .comments-panel {
+                width: 100%;
+            }
+            
+            .share-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .auth-box {
+                padding: 30px 20px;
+            }
+            
+            .logo {
+                font-size: 28px;
+            }
+            
+            .header-tagline {
+                display: none;
+            }
+        }
+        
+        /* Animation for video change */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .video-enter {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Loading spinner */
+        .loading-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            font-size: 48px;
+            color: white;
+            display: none;
+        }
+        
+        body.light-theme .loading-spinner {
+            color: var(--text-dark);
+        }
+        
+        .loading-spinner.active {
+            display: block;
+        }
+        
+        /* Play/pause button */
+        .play-pause-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+        
+        .play-pause-overlay:hover {
+            opacity: 1;
+        }
+        
+        .play-pause-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+        }
+        
+        .play-pause-overlay:active .play-pause-btn {
+            transform: scale(0.95);
+        }
+        
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            z-index: 10000;
+            animation: slideUp 0.3s ease;
+            display: none;
+            font-weight: 600;
+        }
+        
+        @keyframes slideUp {
+            from {
+                bottom: -50px;
+                opacity: 0;
+            }
+            to {
+                bottom: 20px;
+                opacity: 1;
+            }
+        }
+        
+        .toast.show {
+            display: block;
+        }
+        
+        /* Profile dropdown */
+        .profile-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            min-width: 200px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+        }
+        
+        body.light-theme .profile-dropdown {
+            background: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profile-dropdown.show {
+            display: block;
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: background 0.3s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        body.light-theme .dropdown-item {
+            color: var(--text-dark);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+        
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        body.light-theme .dropdown-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        
+        .dropdown-item.logout {
+            color: var(--error-color);
+        }
+        
+        /* About app badge */
+        .about-app {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--text-gray);
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 100;
+            opacity: 0.7;
+        }
+        
+        .app-version {
+            font-size: 9px;
+            color: var(--primary-color);
+            margin-left: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <div class="auth-logo">
+                <div class="logo-text">Vibes</div>
+                <div class="auth-subtitle">Смотри. Создавай. Делись.</div>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Вход</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Регистрация</button>
+            </div>
+            
+            <!-- Login Form -->
+            <div class="auth-form active" id="loginForm">
+                <div class="user-avatar-large" id="loginAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Имя пользователя</label>
+                    <input type="text" class="form-input" id="loginUsername" placeholder="Введите имя пользователя">
+                    <div class="error-message" id="loginUsernameError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="Введите пароль">
+                    <div class="error-message" id="loginPasswordError"></div>
+                </div>
+                
+                <button class="auth-btn" onclick="login()">Войти</button>
+                
+                <div class="success-message" id="loginSuccess"></div>
+                
+                <div class="form-footer">
+                    Нет аккаунта? <a onclick="switchAuthTab('register')">Зарегистрируйтесь</a>
+                </div>
+            </div>
+            
+            <!-- Register Form -->
+            <div class="auth-form" id="registerForm">
+                <div class="user-avatar-large" id="registerAvatar">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Имя пользователя</label>
+                    <input type="text" class="form-input" id="registerUsername" placeholder="Придумайте имя пользователя">
+                    <div class="error-message" id="registerUsernameError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="registerEmail" placeholder="Введите ваш email">
+                    <div class="error-message" id="registerEmailError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-input" id="registerPassword" placeholder="Придумайте пароль">
+                    <div class="error-message" id="registerPasswordError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Подтвердите пароль</label>
+                    <input type="password" class="form-input" id="registerConfirmPassword" placeholder="Повторите пароль">
+                    <div class="error-message" id="registerConfirmPasswordError"></div>
+                </div>
+                
+                <button class="auth-btn" onclick="register()">Зарегистрироваться</button>
+                
+                <div class="success-message" id="registerSuccess"></div>
+                
+                <div class="form-footer">
+                    Уже есть аккаунт? <a onclick="switchAuthTab('login')">Войдите</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <div class="logo">Vibes</div>
+                <span class="header-tagline">короткие видео</span>
+            </div>
+            <div class="user-profile">
+                <div class="user-profile-name" id="headerUsername">@username</div>
+                <div class="user-profile-avatar" id="headerAvatar" onclick="toggleProfileDropdown()">U</div>
+                <button class="logout-btn" onclick="logout()" title="Выйти">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Profile Dropdown -->
+        <div class="profile-dropdown" id="profileDropdown">
+            <div class="dropdown-item">
+                <i class="fas fa-user"></i>
+                <span id="dropdownUsername">@username</span>
+            </div>
+            <div class="dropdown-item">
+                <i class="fas fa-cog"></i>
+                <span>Настройки</span>
+            </div>
+            <div class="dropdown-item">
+                <i class="fas fa-upload"></i>
+                <span onclick="openUploadPanel()">Загрузить видео</span>
+            </div>
+            <div class="dropdown-item">
+                <i class="fas fa-comment"></i>
+                <span onclick="showMyComments()">Мои комментарии</span>
+            </div>
+            <div class="dropdown-item logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Выйти</span>
+            </div>
+        </div>
+        
+        <!-- Video container -->
+        <div class="video-container" id="videoContainer">
+            <video id="currentVideo" autoplay loop muted playsinline>
+                <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+            </video>
+            
+            <div class="video-overlay"></div>
+            
+            <!-- Play/Pause overlay -->
+            <div class="play-pause-overlay" onclick="togglePlayPause()">
+                <div class="play-pause-btn">
+                    <i id="playPauseIcon" class="fas fa-pause"></i>
+                </div>
+            </div>
+            
+            <!-- Loading spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <i class="fas fa-spinner fa-spin"></i>
+            </div>
+            
+            <!-- Video progress indicator -->
+            <div class="video-indicator" id="videoIndicator">
+                <!-- Filled by JavaScript -->
+            </div>
+            
+            <!-- User info -->
+            <div class="user-info">
+                <div class="user-header">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div>
+                        <div class="username" id="username">@user1</div>
+                        <button class="follow-btn" id="followButton" onclick="toggleFollow()">Подписаться</button>
+                    </div>
+                </div>
+                
+                <div class="video-description" id="videoDescription">
+                    Это описание видео от пользователя
+                </div>
+                
+                <div class="music-info">
+                    <i class="fas fa-music"></i>
+                    <span id="musicInfo">Оригинальный звук - пользователь</span>
+                </div>
+            </div>
+            
+            <!-- Actions sidebar -->
+            <div class="actions-sidebar">
+                <div class="action-item">
+                    <button class="action-btn" id="likeButton" onclick="toggleLike()">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <div class="action-count" id="likeCount">1.2K</div>
+                </div>
+                
+                <div class="action-item">
+                    <button class="action-btn" onclick="openCommentsPanel()">
+                        <i class="fas fa-comment"></i>
+                    </button>
+                    <div class="action-count" id="commentCount">245</div>
+                </div>
+                
+                <div class="action-item">
+                    <button class="action-btn" onclick="openShareMenu()">
+                        <i class="fas fa-share"></i>
+                    </button>
+                    <div class="action-count" id="shareCount">142</div>
+                </div>
+                
+                <div class="action-item">
+                    <button class="action-btn" onclick="openSettingsMenu()">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Navigation hint -->
+            <div class="navigation-hint">
+                Листайте вверх/вниз для навигации
+            </div>
+        </div>
+        
+        <!-- About app badge -->
+        <div class="about-app">
+            Vibes <span class="app-version">v2.0</span>
+        </div>
+        
+        <!-- Comments panel -->
+        <div class="comments-panel" id="commentsPanel">
+            <div class="comments-header">
+                <div class="comments-title">Комментарии</div>
+                <button class="close-comments" onclick="closeCommentsPanel()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="comments-list" id="commentsList">
+                <!-- Comments will be loaded here -->
+            </div>
+            
+            <div class="comment-input-container">
+                <input type="text" class="comment-input" id="commentInput" placeholder="Добавьте комментарий..." onkeypress="handleCommentKeyPress(event)">
+                <button class="send-comment" onclick="addComment()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- My Comments panel -->
+        <div class="comments-panel" id="myCommentsPanel">
+            <div class="comments-header">
+                <div class="comments-title">Мои комментарии</div>
+                <button class="close-comments" onclick="closeMyCommentsPanel()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="comments-list" id="myCommentsList">
+                <!-- User's comments will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Share menu -->
+        <div class="share-menu" id="shareMenu">
+            <div class="share-title">Поделиться через Vibes</div>
+            <div class="share-options">
+                <div class="share-option" onclick="shareTo('facebook')">
+                    <div class="share-icon facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </div>
+                    <span>Facebook</span>
+                </div>
+                
+                <div class="share-option" onclick="shareTo('whatsapp')">
+                    <div class="share-icon whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <span>WhatsApp</span>
+                </div>
+                
+                <div class="share-option" onclick="shareTo('telegram')">
+                    <div class="share-icon telegram">
+                        <i class="fab fa-telegram-plane"></i>
+                    </div>
+                    <span>Telegram</span>
+                </div>
+                
+                <div class="share-option" onclick="shareTo('twitter')">
+                    <div class="share-icon twitter">
+                        <i class="fab fa-twitter"></i>
+                    </div>
+                    <span>Twitter</span>
+                </div>
+                
+                <div class="share-option" onclick="copyLink()">
+                    <div class="share-icon link">
+                        <i class="fas fa-link"></i>
+                    </div>
+                    <span>Копировать ссылку</span>
+                </div>
+                
+                <div class="share-option" onclick="downloadVideo()">
+                    <div class="share-icon download">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <span>Скачать</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings menu -->
+        <div class="settings-menu" id="settingsMenu">
+            <div class="settings-title">Настройки Vibes</div>
+            
+            <div class="settings-section">
+                <h4>ВОСПРОИЗВЕДЕНИЕ</h4>
+                <div class="settings-option">
+                    <span>Скорость воспроизведения</span>
+                    <div class="slider-container">
+                        <input type="range" class="slider" id="speedSlider" min="0.25" max="3" step="0.25" value="1">
+                        <span class="slider-value" id="speedValue">1.0x</span>
+                    </div>
+                </div>
+                
+                <div class="settings-option">
+                    <span>Громкость</span>
+                    <div class="slider-container">
+                        <input type="range" class="slider" id="volumeSlider" min="0" max="100" step="1" value="0">
+                        <span class="slider-value" id="volumeValue">0%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h4>ВНЕШНИЙ ВИД</h4>
+                <div class="settings-option">
+                    <span>Темная тема</span>
+                    <div>
+                        <label class="switch">
+                            <input type="checkbox" id="darkThemeToggle" checked onchange="toggleTheme()">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-option">
+                    <span>Автовоспроизведение</span>
+                    <div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoplayToggle" checked onchange="toggleAutoplay()">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h4>ДЕЙСТВИЯ</h4>
+                <div class="settings-option" onclick="reportVideo()">
+                    <span>Пожаловаться на видео</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                
+                <div class="settings-option" onclick="notInterested()">
+                    <span>Не интересно</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                
+                <div class="settings-option" onclick="saveToFavorites()">
+                    <span>Сохранить в избранное</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upload panel -->
+        <div class="upload-panel" id="uploadPanel">
+            <div class="upload-header">Загрузить видео в Vibes</div>
+            <div class="upload-content">
+                <div class="upload-area" id="uploadArea" onclick="triggerFileInput()">
+                    <i class="upload-icon fas fa-cloud-upload-alt"></i>
+                    <span>Нажмите или перетащите видео</span>
+                </div>
+                
+                <div class="selected-file-info" id="selectedFileInfo">
+                    <!-- Информация о выбранном файле -->
+                </div>
+                
+                <input type="file" id="videoFileInput" accept="video/*" style="display: none;" onchange="handleFileSelect(event)">
+                
+                <!-- Поля для ввода информации о видео -->
+                <input type="text" class="comment-input" id="videoTitleInput" placeholder="Название видео" style="margin-bottom: 10px; width: 80%;">
+                <textarea class="comment-input" id="videoDescriptionInput" placeholder="Описание видео" style="margin-bottom: 10px; width: 80%; height: 80px;"></textarea>
+                
+                <div class="upload-progress" id="uploadProgress">
+                    <div class="upload-progress-fill" id="uploadProgressFill"></div>
+                </div>
+                
+                <button class="follow-btn" style="margin-top: 20px;" onclick="startUpload()" id="uploadButton">
+                    Загрузить в Vibes
+                </button>
+            </div>
+        </div>
+        
+        <!-- Modal overlay -->
+        <div class="modal-overlay" id="modalOverlay" onclick="closeAllModals()"></div>
+        
+        <!-- Toast notification -->
+        <div class="toast" id="toastNotification">
+            Видео успешно загружено в Vibes!
+        </div>
+    </div>
+
+    <script>
+        // User management
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('vibes_users')) || [];
+        
+        // Video data
+        let videos = [
+            {
+                id: 1,
+                user: "@creative_user",
+                avatar: "C",
+                description: "Красивый закат на море 🌅 #природа #море",
+                music: "Звук заката - автор",
+                src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                likes: 1250,
+                comments: 245,
+                shares: 142,
+                liked: false,
+                following: false
+            },
+            {
+                id: 2,
+                user: "@tech_review",
+                avatar: "T",
+                description: "Обзор нового смартфона! Что внутри? 📱 #техника",
+                music: "Техно бит - электроника",
+                src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+                likes: 3200,
+                comments: 512,
+                shares: 289,
+                liked: true,
+                following: true
+            },
+            {
+                id: 3,
+                user: "@cooking_master",
+                avatar: "C",
+                description: "Готовим пиццу за 10 минут! 🍕 #рецепт #еда",
+                music: "Итальянская музыка",
+                src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                likes: 8900,
+                comments: 1245,
+                shares: 642,
+                liked: false,
+                following: false
+            },
+            {
+                id: 4,
+                user: "@fitness_guru",
+                avatar: "F",
+                description: "Упражнения для пресса дома 💪 #спорт #фитнес",
+                music: "Тренировочный трек",
+                src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+                likes: 5400,
+                comments: 832,
+                shares: 421,
+                liked: false,
+                following: true
+            }
+        ];
+        
+        // Comments storage
+        let comments = JSON.parse(localStorage.getItem('vibes_comments')) || {};
+        
+        // Current video index
+        let currentVideoIndex = 0;
+        let isLiked = false;
+        let isFollowing = false;
+        let isVideoPlaying = true;
+        let isDarkTheme = true;
+        let isAutoplayEnabled = true;
+        let selectedFile = null;
+        
+        // DOM elements
+        const authContainer = document.getElementById('authContainer');
+        const appContainer = document.getElementById('appContainer');
+        const videoElement = document.getElementById('currentVideo');
+        const usernameElement = document.getElementById('username');
+        const userAvatarElement = document.getElementById('userAvatar');
+        const videoDescriptionElement = document.getElementById('videoDescription');
+        const musicInfoElement = document.getElementById('musicInfo');
+        const likeButton = document.getElementById('likeButton');
+        const likeCountElement = document.getElementById('likeCount');
+        const commentCountElement = document.getElementById('commentCount');
+        const shareCountElement = document.getElementById('shareCount');
+        const followButton = document.getElementById('followButton');
+        const videoIndicator = document.getElementById('videoIndicator');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const playPauseIcon = document.getElementById('playPauseIcon');
+        
+        // Header elements
+        const headerUsername = document.getElementById('headerUsername');
+        const headerAvatar = document.getElementById('headerAvatar');
+        const dropdownUsername = document.getElementById('dropdownUsername');
+        const profileDropdown = document.getElementById('profileDropdown');
+        
+        // Auth elements
+        const loginAvatar = document.getElementById('loginAvatar');
+        const registerAvatar = document.getElementById('registerAvatar');
+        
+        // Settings elements
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeValue = document.getElementById('volumeValue');
+        const darkThemeToggle = document.getElementById('darkThemeToggle');
+        const autoplayToggle = document.getElementById('autoplayToggle');
+        
+        // Upload elements
+        const selectedFileInfo = document.getElementById('selectedFileInfo');
+        const videoTitleInput = document.getElementById('videoTitleInput');
+        const videoDescriptionInput = document.getElementById('videoDescriptionInput');
+        
+        // Panel elements
+        const commentsPanel = document.getElementById('commentsPanel');
+        const myCommentsPanel = document.getElementById('myCommentsPanel');
+        const shareMenu = document.getElementById('shareMenu');
+        const settingsMenu = document.getElementById('settingsMenu');
+        const uploadPanel = document.getElementById('uploadPanel');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const toastNotification = document.getElementById('toastNotification');
+        
+        // Initialize the app
+        function initApp() {
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('vibes_current_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                showAuth();
+            }
+        }
+        
+        // Show auth screen
+        function showAuth() {
+            authContainer.style.display = 'flex';
+            appContainer.style.display = 'none';
+        }
+        
+        // Show main app
+        function showApp() {
+            authContainer.style.display = 'none';
+            appContainer.style.display = 'block';
+            
+            // Update user info in header
+            if (currentUser) {
+                const firstLetter = currentUser.username.charAt(0).toUpperCase();
+                headerUsername.textContent = `@${currentUser.username}`;
+                headerAvatar.textContent = firstLetter;
+                dropdownUsername.textContent = `@${currentUser.username}`;
+                
+                // Update avatars
+                loginAvatar.innerHTML = `<i class="fas fa-user"></i>`;
+                registerAvatar.innerHTML = `<i class="fas fa-user-plus"></i>`;
+            }
+            
+            // Initialize app components
+            loadVideo(currentVideoIndex);
+            createVideoIndicators();
+            loadComments();
+            setupEventListeners();
+            initSettings();
+        }
+        
+        // Switch between login and register tabs
+        function switchAuthTab(tab) {
+            const loginTab = document.querySelector('.auth-tab:nth-child(1)');
+            const registerTab = document.querySelector('.auth-tab:nth-child(2)');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+                clearAuthErrors();
+            } else {
+                loginTab.classList.remove('active');
+                registerTab.classList.add('active');
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+                clearAuthErrors();
+            }
+        }
+        
+        // Clear auth error messages
+        function clearAuthErrors() {
+            const errorMessages = document.querySelectorAll('.error-message');
+            const successMessages = document.querySelectorAll('.success-message');
+            
+            errorMessages.forEach(msg => {
+                msg.style.display = 'none';
+                msg.textContent = '';
+            });
+            
+            successMessages.forEach(msg => {
+                msg.style.display = 'none';
+                msg.textContent = '';
+            });
+        }
+        
+        // Show error message
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+        
+        // Show success message
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Validate email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // Register new user
+        function register() {
+            clearAuthErrors();
+            
+            const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            // Validate inputs
+            let isValid = true;
+            
+            if (!username) {
+                showError('registerUsernameError', 'Имя пользователя обязательно');
+                isValid = false;
+            } else if (username.length < 3) {
+                showError('registerUsernameError', 'Имя пользователя должно быть не менее 3 символов');
+                isValid = false;
+            } else if (users.some(user => user.username === username)) {
+                showError('registerUsernameError', 'Это имя пользователя уже занято');
+                isValid = false;
+            }
+            
+            if (!email) {
+                showError('registerEmailError', 'Email обязателен');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError('registerEmailError', 'Введите корректный email');
+                isValid = false;
+            } else if (users.some(user => user.email === email)) {
+                showError('registerEmailError', 'Этот email уже зарегистрирован');
+                isValid = false;
+            }
+            
+            if (!password) {
+                showError('registerPasswordError', 'Пароль обязателен');
+                isValid = false;
+            } else if (password.length < 6) {
+                showError('registerPasswordError', 'Пароль должен быть не менее 6 символов');
+                isValid = false;
+            }
+            
+            if (!confirmPassword) {
+                showError('registerConfirmPasswordError', 'Подтвердите пароль');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showError('registerConfirmPasswordError', 'Пароли не совпадают');
+                isValid = false;
+            }
+            
+            if (!isValid) return;
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                username: username,
+                email: email,
+                password: password,
+                createdAt: new Date().toISOString(),
+                avatarColor: getRandomColor()
+            };
+            
+            // Save user
+            users.push(newUser);
+            localStorage.setItem('vibes_users', JSON.stringify(users));
+            
+            // Show success message
+            showSuccess('registerSuccess', 'Регистрация прошла успешно! Теперь вы можете войти.');
+            
+            // Clear form
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('registerConfirmPassword').value = '';
+            
+            // Switch to login tab
+            setTimeout(() => {
+                switchAuthTab('login');
+                document.getElementById('loginUsername').value = username;
+                document.getElementById('loginPassword').value = password;
+            }, 1500);
+        }
+        
+        // Login user
+        function login() {
+            clearAuthErrors();
+            
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            // Validate inputs
+            if (!username) {
+                showError('loginUsernameError', 'Введите имя пользователя');
+                return;
+            }
+            
+            if (!password) {
+                showError('loginPasswordError', 'Введите пароль');
+                return;
+            }
+            
+            // Find user
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (!user) {
+                showError('loginUsernameError', 'Неверное имя пользователя или пароль');
+                return;
+            }
+            
+            // Login successful
+            currentUser = user;
+            localStorage.setItem('vibes_current_user', JSON.stringify(user));
+            
+            // Show success message
+            showSuccess('loginSuccess', 'Вход выполнен успешно!');
+            
+            // Switch to app
+            setTimeout(() => {
+                showApp();
+            }, 1000);
+        }
+        
+        // Logout user
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти из Vibes?')) {
+                currentUser = null;
+                localStorage.removeItem('vibes_current_user');
+                showAuth();
+                closeProfileDropdown();
+            }
+        }
+        
+        // Toggle profile dropdown
+        function toggleProfileDropdown() {
+            profileDropdown.classList.toggle('show');
+        }
+        
+        // Close profile dropdown
+        function closeProfileDropdown() {
+            profileDropdown.classList.remove('show');
+        }
+        
+        // Get random color for avatar
+        function getRandomColor() {
+            const colors = [
+                '#ff0050', '#00f2fe', '#4CAF50', '#2196F3', 
+                '#FF9800', '#9C27B0', '#E91E63', '#00BCD4'
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // Initialize settings
+        function initSettings() {
+            // Set initial values
+            videoElement.playbackRate = parseFloat(speedSlider.value);
+            speedValue.textContent = speedSlider.value + 'x';
+            
+            videoElement.volume = parseInt(volumeSlider.value) / 100;
+            volumeValue.textContent = volumeSlider.value + '%';
+            
+            // Set theme
+            if (isDarkTheme) {
+                document.body.classList.remove('light-theme');
+                darkThemeToggle.checked = true;
+            } else {
+                document.body.classList.add('light-theme');
+                darkThemeToggle.checked = false;
+            }
+            
+            // Set autoplay
+            autoplayToggle.checked = isAutoplayEnabled;
+            
+            // Add event listeners for sliders
+            speedSlider.addEventListener('input', function() {
+                const speed = this.value;
+                videoElement.playbackRate = parseFloat(speed);
+                speedValue.textContent = speed + 'x';
+            });
+            
+            volumeSlider.addEventListener('input', function() {
+                const volume = parseInt(this.value);
+                videoElement.volume = volume / 100;
+                videoElement.muted = (volume === 0);
+                volumeValue.textContent = volume + '%';
+            });
+        }
+        
+        // Load video by index
+        function loadVideo(index) {
+            if (index < 0 || index >= videos.length) return;
+            
+            currentVideoIndex = index;
+            const video = videos[index];
+            
+            // Show loading spinner
+            loadingSpinner.classList.add('active');
+            
+            // Pause current video
+            videoElement.pause();
+            
+            // Update video source
+            videoElement.src = video.src;
+            
+            // Update UI
+            usernameElement.textContent = video.user;
+            userAvatarElement.textContent = video.avatar;
+            videoDescriptionElement.textContent = video.description;
+            musicInfoElement.textContent = video.music;
+            likeCountElement.textContent = formatCount(video.likes);
+            
+            // Load comments count for this video
+            const videoComments = comments[video.id] || [];
+            commentCountElement.textContent = formatCount(videoComments.length);
+            
+            shareCountElement.textContent = formatCount(video.shares);
+            
+            // Update like button state
+            isLiked = video.liked;
+            likeButton.classList.toggle('liked', isLiked);
+            
+            // Update follow button state
+            isFollowing = video.following;
+            followButton.textContent = isFollowing ? 'Вы подписаны' : 'Подписаться';
+            followButton.classList.toggle('following', isFollowing);
+            
+            // Update video indicators
+            updateVideoIndicators();
+            
+            // When video is loaded, hide spinner and play if autoplay is enabled
+            videoElement.onloadeddata = function() {
+                loadingSpinner.classList.remove('active');
+                videoElement.classList.add('video-enter');
+                
+                if (isAutoplayEnabled) {
+                    videoElement.play().catch(e => {
+                        console.log("Autoplay prevented:", e);
+                    });
+                    isVideoPlaying = true;
+                    playPauseIcon.className = 'fas fa-pause';
+                } else {
+                    isVideoPlaying = false;
+                    playPauseIcon.className = 'fas fa-play';
+                }
+                
+                setTimeout(() => videoElement.classList.remove('video-enter'), 500);
+            };
+            
+            // If video fails to load
+            videoElement.onerror = function() {
+                loadingSpinner.classList.remove('active');
+                alert('Не удалось загрузить видео');
+            };
+        }
+        
+        // Create video indicators
+        function createVideoIndicators() {
+            videoIndicator.innerHTML = '';
+            
+            for (let i = 0; i < videos.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'indicator-dot';
+                if (i === currentVideoIndex) {
+                    dot.classList.add('active');
+                } else if (i < currentVideoIndex) {
+                    dot.classList.add('watched');
+                }
+                
+                dot.addEventListener('click', () => {
+                    loadVideo(i);
+                });
+                
+                videoIndicator.appendChild(dot);
+            }
+        }
+        
+        // Update video indicators
+        function updateVideoIndicators() {
+            const dots = document.querySelectorAll('.indicator-dot');
+            
+            dots.forEach((dot, index) => {
+                dot.classList.remove('active', 'watched');
+                
+                if (index === currentVideoIndex) {
+                    dot.classList.add('active');
+                } else if (index < currentVideoIndex) {
+                    dot.classList.add('watched');
+                }
+            });
+        }
+        
+        // Format count (e.g., 1250 -> 1.2K)
+        function formatCount(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            }
+            if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+        
+        // Toggle play/pause
+        function togglePlayPause() {
+            if (isVideoPlaying) {
+                videoElement.pause();
+                playPauseIcon.className = 'fas fa-play';
+            } else {
+                videoElement.play();
+                playPauseIcon.className = 'fas fa-pause';
+            }
+            isVideoPlaying = !isVideoPlaying;
+        }
+        
+        // Toggle like
+        function toggleLike() {
+            isLiked = !isLiked;
+            likeButton.classList.toggle('liked', isLiked);
+            
+            // Update like count
+            let currentLikes = parseInt(likeCountElement.textContent.replace(/[KM]/, '')) * 
+                (likeCountElement.textContent.includes('K') ? 1000 : 1);
+            
+            currentLikes += isLiked ? 1 : -1;
+            likeCountElement.textContent = formatCount(currentLikes);
+            
+            // Update video data
+            videos[currentVideoIndex].liked = isLiked;
+            videos[currentVideoIndex].likes = currentLikes;
+        }
+        
+        // Toggle follow
+        function toggleFollow() {
+            isFollowing = !isFollowing;
+            followButton.textContent = isFollowing ? 'Вы подписаны' : 'Подписаться';
+            followButton.classList.toggle('following', isFollowing);
+            
+            // Update video data
+            videos[currentVideoIndex].following = isFollowing;
+        }
+        
+        // Toggle theme
+        function toggleTheme() {
+            isDarkTheme = !isDarkTheme;
+            if (isDarkTheme) {
+                document.body.classList.remove('light-theme');
+            } else {
+                document.body.classList.add('light-theme');
+            }
+        }
+        
+        // Toggle autoplay
+        function toggleAutoplay() {
+            isAutoplayEnabled = !isAutoplayEnabled;
+            if (!isAutoplayEnabled && isVideoPlaying) {
+                videoElement.pause();
+                isVideoPlaying = false;
+                playPauseIcon.className = 'fas fa-play';
+            }
+        }
+        
+        // Open comments panel
+        function openCommentsPanel() {
+            loadComments();
+            commentsPanel.classList.add('open');
+            modalOverlay.classList.add('active');
+        }
+        
+        // Close comments panel
+        function closeCommentsPanel() {
+            commentsPanel.classList.remove('open');
+            modalOverlay.classList.remove('active');
+        }
+        
+        // Load comments for current video
+        function loadComments() {
+            const commentsList = document.getElementById('commentsList');
+            commentsList.innerHTML = '';
+            
+            const videoId = videos[currentVideoIndex].id;
+            const videoComments = comments[videoId] || [];
+            
+            if (videoComments.length === 0) {
+                commentsList.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-gray);">Пока нет комментариев. Будьте первым!</div>';
+                return;
+            }
+            
+            videoComments.forEach((comment, index) => {
+                const commentElement = createCommentElement(comment, index, videoId);
+                commentsList.appendChild(commentElement);
+            });
+        }
+        
+        // Create comment element
+        function createCommentElement(comment, index, videoId) {
+            const commentElement = document.createElement('div');
+            commentElement.className = 'comment';
+            
+            const avatarLetter = comment.user.charAt(1) || comment.user.charAt(0);
+            const isMyComment = currentUser && comment.user === `@${currentUser.username}`;
+            
+            commentElement.innerHTML = `
+                <div class="comment-avatar">${avatarLetter}</div>
+                <div class="comment-content">
+                    <div class="comment-user">${comment.user}</div>
+                    <div class="comment-text">${comment.text}</div>
+                    <div class="comment-time">${comment.time}</div>
+                    ${isMyComment ? `
+                        <div class="comment-actions">
+                            <button class="comment-action" onclick="editComment(${videoId}, ${index})">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </button>
+                            <button class="comment-action" onclick="deleteComment(${videoId}, ${index})">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            return commentElement;
+        }
+        
+        // Handle comment key press (Enter)
+        function handleCommentKeyPress(e) {
+            if (e.key === 'Enter') {
+                addComment();
+            }
+        }
+        
+        // Add comment
+        function addComment() {
+            if (!currentUser) {
+                alert('Сначала войдите в систему, чтобы оставлять комментарии');
+                return;
+            }
+            
+            const commentInput = document.getElementById('commentInput');
+            const commentText = commentInput.value.trim();
+            
+            if (!commentText) {
+                alert('Введите текст комментария');
+                return;
+            }
+            
+            const videoId = videos[currentVideoIndex].id;
+            const currentTime = new Date();
+            const timeString = getTimeAgo(currentTime);
+            
+            const newComment = {
+                user: `@${currentUser.username}`,
+                text: commentText,
+                time: timeString,
+                timestamp: currentTime.getTime()
+            };
+            
+            // Add comment to storage
+            if (!comments[videoId]) {
+                comments[videoId] = [];
+            }
+            
+            comments[videoId].unshift(newComment);
+            localStorage.setItem('vibes_comments', JSON.stringify(comments));
+            
+            // Update UI
+            commentInput.value = '';
+            loadComments();
+            
+            // Update comment count
+            updateCommentCount();
+            
+            // Show toast notification
+            showToast('Комментарий добавлен!');
+        }
+        
+        // Edit comment
+        function editComment(videoId, commentIndex) {
+            const videoComments = comments[videoId];
+            if (!videoComments || !videoComments[commentIndex]) return;
+            
+            const comment = videoComments[commentIndex];
+            const newText = prompt('Редактировать комментарий:', comment.text);
+            
+            if (newText !== null && newText.trim() !== '') {
+                comment.text = newText.trim();
+                comment.time = 'Изменено';
+                comment.timestamp = new Date().getTime();
+                
+                localStorage.setItem('vibes_comments', JSON.stringify(comments));
+                loadComments();
+                showToast('Комментарий отредактирован!');
+            }
+        }
+        
+        // Delete comment
+        function deleteComment(videoId, commentIndex) {
+            if (!confirm('Вы уверены, что хотите удалить этот комментарий?')) {
+                return;
+            }
+            
+            const videoComments = comments[videoId];
+            if (!videoComments || !videoComments[commentIndex]) return;
+            
+            videoComments.splice(commentIndex, 1);
+            
+            // If no comments left, remove the video entry
+            if (videoComments.length === 0) {
+                delete comments[videoId];
+            }
+            
+            localStorage.setItem('vibes_comments', JSON.stringify(comments));
+            loadComments();
+            updateCommentCount();
+            showToast('Комментарий удален!');
+        }
+        
+        // Update comment count
+        function updateCommentCount() {
+            const videoId = videos[currentVideoIndex].id;
+            const videoComments = comments[videoId] || [];
+            const commentCount = videoComments.length;
+            
+            // Update comment count display
+            commentCountElement.textContent = formatCount(commentCount);
+        }
+        
+        // Get time ago string
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffSec = Math.floor(diffMs / 1000);
+            const diffMin = Math.floor(diffSec / 60);
+            const diffHour = Math.floor(diffMin / 60);
+            const diffDay = Math.floor(diffHour / 24);
+            
+            if (diffSec < 60) return 'Только что';
+            if (diffMin < 60) return `${diffMin} минут назад`;
+            if (diffHour < 24) return `${diffHour} часов назад`;
+            if (diffDay === 1) return 'Вчера';
+            if (diffDay < 7) return `${diffDay} дней назад`;
+            
+            return date.toLocaleDateString('ru-RU');
+        }
+        
+        // Show my comments
+        function showMyComments() {
+            if (!currentUser) {
+                alert('Сначала войдите в систему, чтобы просмотреть свои комментарии');
+                return;
+            }
+            
+            loadMyComments();
+            myCommentsPanel.classList.add('open');
+            modalOverlay.classList.add('active');
+            closeProfileDropdown();
+        }
+        
+        // Close my comments panel
+        function closeMyCommentsPanel() {
+            myCommentsPanel.classList.remove('open');
+            modalOverlay.classList.remove('active');
+        }
+        
+        // Load user's comments
+        function loadMyComments() {
+            const myCommentsList = document.getElementById('myCommentsList');
+            myCommentsList.innerHTML = '';
+            
+            const myUsername = `@${currentUser.username}`;
+            let myComments = [];
+            
+            // Collect all user's comments from all videos
+            Object.keys(comments).forEach(videoId => {
+                const videoComments = comments[videoId];
+                const video = videos.find(v => v.id == videoId);
+                
+                videoComments.forEach((comment, index) => {
+                    if (comment.user === myUsername) {
+                        myComments.push({
+                            videoId: videoId,
+                            videoTitle: video ? video.description : `Видео #${videoId}`,
+                            commentIndex: index,
+                            comment: comment
+                        });
+                    }
+                });
+            });
+            
+            if (myComments.length === 0) {
+                myCommentsList.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-gray);">Вы еще не оставляли комментариев</div>';
+                return;
+            }
+            
+            // Sort by timestamp (newest first)
+            myComments.sort((a, b) => b.comment.timestamp - a.comment.timestamp);
+            
+            myComments.forEach(item => {
+                const commentElement = document.createElement('div');
+                commentElement.className = 'comment';
+                commentElement.style.cursor = 'pointer';
+                commentElement.onclick = () => {
+                    // Find video index and load it
+                    const videoIndex = videos.findIndex(v => v.id == item.videoId);
+                    if (videoIndex !== -1) {
+                        loadVideo(videoIndex);
+                        closeMyCommentsPanel();
+                        setTimeout(() => openCommentsPanel(), 500);
+                    }
+                };
+                
+                commentElement.innerHTML = `
+                    <div class="comment-avatar">${item.comment.user.charAt(1)}</div>
+                    <div class="comment-content">
+                        <div class="comment-user">${item.comment.user}</div>
+                        <div class="comment-text">${item.comment.text}</div>
+                        <div class="comment-time">${item.comment.time} • ${item.videoTitle.substring(0, 30)}${item.videoTitle.length > 30 ? '...' : ''}</div>
+                        <div class="comment-actions">
+                            <button class="comment-action" onclick="editComment(${item.videoId}, ${item.commentIndex}); event.stopPropagation();">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </button>
+                            <button class="comment-action" onclick="deleteComment(${item.videoId}, ${item.commentIndex}); event.stopPropagation();">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                myCommentsList.appendChild(commentElement);
+            });
+        }
+        
+        // Open share menu
+        function openShareMenu() {
+            shareMenu.classList.add('open');
+            modalOverlay.classList.add('active');
+        }
+        
+        // Close share menu
+        function closeShareMenu() {
+            shareMenu.classList.remove('open');
+            modalOverlay.classList.remove('active');
+        }
+        
+        // Share to platform
+        function shareTo(platform) {
+            const video = videos[currentVideoIndex];
+            const shareUrl = window.location.href;
+            const shareText = `Посмотри это видео от ${video.user} в Vibes: ${video.description}`;
+            
+            let shareLink = '';
+            
+            switch(platform) {
+                case 'facebook':
+                    shareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+                    break;
+                case 'whatsapp':
+                    shareLink = `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
+                    break;
+                case 'telegram':
+                    shareLink = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+                    break;
+                case 'twitter':
+                    shareLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+                    break;
+            }
+            
+            if (shareLink) {
+                window.open(shareLink, '_blank', 'width=600,height=400');
+            }
+            
+            // Update share count
+            let currentShares = parseInt(shareCountElement.textContent.replace(/[KM]/, '')) * 
+                (shareCountElement.textContent.includes('K') ? 1000 : 1);
+            currentShares++;
+            shareCountElement.textContent = formatCount(currentShares);
+            videos[currentVideoIndex].shares = currentShares;
+            
+            closeShareMenu();
+        }
+        
+        // Copy link
+        function copyLink() {
+            const shareUrl = window.location.href;
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                alert('Ссылка на видео скопирована в буфер обмена!');
+                
+                // Update share count
+                let currentShares = parseInt(shareCountElement.textContent.replace(/[KM]/, '')) * 
+                    (commentCountElement.textContent.includes('K') ? 1000 : 1);
+                currentShares++;
+                shareCountElement.textContent = formatCount(currentShares);
+                videos[currentVideoIndex].shares = currentShares;
+            });
+            
+            closeShareMenu();
+        }
+        
+        // Download video
+        function downloadVideo() {
+            const video = videos[currentVideoIndex];
+            alert(`Начинается загрузка видео от ${video.user}`);
+            // In a real app, this would trigger actual download
+            closeShareMenu();
+        }
+        
+        // Open settings menu
+        function openSettingsMenu() {
+            settingsMenu.classList.add('open');
+            modalOverlay.classList.add('active');
+        }
+        
+        // Close settings menu
+        function closeSettingsMenu() {
+            settingsMenu.classList.remove('open');
+            modalOverlay.classList.remove('active');
+        }
+        
+        // Report video
+        function reportVideo() {
+            if (confirm('Вы уверены, что хотите пожаловаться на это видео?')) {
+                alert('Жалоба отправлена. Спасибо за вашу бдительность!');
+                closeSettingsMenu();
+            }
+        }
+        
+        // Not interested
+        function notInterested() {
+            alert('Мы учтем ваши предпочтения. Это видео больше не будет показываться.');
+            nextVideo();
+            closeSettingsMenu();
+        }
+        
+        // Save to favorites
+        function saveToFavorites() {
+            alert('Видео добавлено в избранное!');
+            closeSettingsMenu();
+        }
+        
+        // Open upload panel
+        function openUploadPanel() {
+            if (!currentUser) {
+                alert('Сначала войдите в систему, чтобы загружать видео');
+                return;
+            }
+            
+            // Reset form
+            selectedFile = null;
+            selectedFileInfo.innerHTML = '';
+            videoTitleInput.value = '';
+            videoDescriptionInput.value = '';
+            
+            uploadPanel.classList.add('open');
+            modalOverlay.classList.add('active');
+            closeProfileDropdown();
+        }
+        
+        // Close upload panel
+        function closeUploadPanel() {
+            uploadPanel.classList.remove('open');
+            modalOverlay.classList.remove('active');
+        }
+        
+        // Trigger file input
+        function triggerFileInput() {
+            document.getElementById('videoFileInput').click();
+        }
+        
+        // Handle file select
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedFile = file;
+                const fileName = file.name;
+                const fileSize = (file.size / (1024 * 1024)).toFixed(2); // MB
+                
+                selectedFileInfo.innerHTML = `
+                    <div>Выбран файл: <strong>${fileName}</strong></div>
+                    <div>Размер: ${fileSize} MB</div>
+                    <div>Тип: ${file.type}</div>
+                `;
+            }
+        }
+        
+        // Start upload
+        function startUpload() {
+            if (!currentUser) {
+                alert('Сначала войдите в систему, чтобы загружать видео');
+                return;
+            }
+            
+            if (!selectedFile) {
+                alert('Сначала выберите видео файл!');
+                return;
+            }
+            
+            const title = videoTitleInput.value.trim() || 'Мое видео';
+            const description = videoDescriptionInput.value.trim() || 'Новое загруженное видео';
+            
+            const uploadProgress = document.getElementById('uploadProgress');
+            const uploadProgressFill = document.getElementById('uploadProgressFill');
+            const uploadButton = document.getElementById('uploadButton');
+            
+            uploadProgress.style.display = 'block';
+            uploadButton.disabled = true;
+            uploadButton.textContent = 'Загрузка...';
+            
+            // Simulate upload progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                uploadProgressFill.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    
+                    // Create a local URL for the selected file
+                    const videoUrl = URL.createObjectURL(selectedFile);
+                    
+                    // Generate new video ID
+                    const newVideoId = videos.length > 0 ? Math.max(...videos.map(v => v.id)) + 1 : 1;
+                    
+                    // Create new video object
+                    const newVideo = {
+                        id: newVideoId,
+                        user: `@${currentUser.username}`,
+                        avatar: currentUser.username.charAt(0).toUpperCase(),
+                        description: description,
+                        music: "Оригинальный звук",
+                        src: videoUrl,
+                        likes: 0,
+                        comments: 0,
+                        shares: 0,
+                        liked: false,
+                        following: false
+                    };
+                    
+                    // Add new video to the beginning of the array
+                    videos.unshift(newVideo);
+                    
+                    // Update UI
+                    createVideoIndicators();
+                    
+                    // Switch to the new video
+                    loadVideo(0);
+                    
+                    // Show success message
+                    showToast('Видео успешно загружено в Vibes!');
+                    
+                    // Reset upload panel
+                    setTimeout(() => {
+                        closeUploadPanel();
+                        uploadProgress.style.display = 'none';
+                        uploadProgressFill.style.width = '0%';
+                        uploadButton.disabled = false;
+                        uploadButton.textContent = 'Загрузить в Vibes';
+                        
+                        // Reset file input
+                        document.getElementById('videoFileInput').value = '';
+                    }, 1000);
+                }
+            }, 200);
+        }
+        
+        // Show toast notification
+        function showToast(message) {
+            toastNotification.textContent = message;
+            toastNotification.classList.add('show');
+            
+            setTimeout(() => {
+                toastNotification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Close all modals
+        function closeAllModals() {
+            commentsPanel.classList.remove('open');
+            myCommentsPanel.classList.remove('open');
+            shareMenu.classList.remove('open');
+            settingsMenu.classList.remove('open');
+            uploadPanel.classList.remove('open');
+            profileDropdown.classList.remove('show');
+            modalOverlay.classList.remove('active');
+        }
+        
+        // Next video
+        function nextVideo() {
+            if (currentVideoIndex < videos.length - 1) {
+                loadVideo(currentVideoIndex + 1);
+            } else {
+                loadVideo(0); // Loop back to first
+            }
+        }
+        
+        // Previous video
+        function prevVideo() {
+            if (currentVideoIndex > 0) {
+                loadVideo(currentVideoIndex - 1);
+            } else {
+                loadVideo(videos.length - 1); // Loop to last
+            }
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    if (e.key === ' ') {
+                        togglePlayPause();
+                    } else {
+                        nextVideo();
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    prevVideo();
+                } else if (e.key === 'Escape') {
+                    closeAllModals();
+                }
+            });
+            
+            // Mouse wheel navigation
+            document.addEventListener('wheel', (e) => {
+                if (e.deltaY > 0) {
+                    nextVideo();
+                } else {
+                    prevVideo();
+                }
+            });
+            
+            // Touch swipe navigation
+            let startY = 0;
+            const container = document.getElementById('videoContainer');
+            
+            container.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+            });
+            
+            container.addEventListener('touchend', (e) => {
+                const endY = e.changedTouches[0].clientY;
+                const diff = startY - endY;
+                
+                if (Math.abs(diff) > 50) {
+                    if (diff > 0) {
+                        nextVideo();
+                    } else {
+                        prevVideo();
+                    }
+                }
+            });
+            
+            // Video ended event
+            videoElement.addEventListener('ended', () => {
+                if (isAutoplayEnabled) {
+                    nextVideo();
+                }
+            });
+            
+            // Drag and drop for upload
+            const uploadArea = document.getElementById('uploadArea');
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--primary-color)';
+            });
+            
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--text-gray)';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--text-gray)';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const file = files[0];
+                    
+                    // Check if file is a video
+                    if (file.type.startsWith('video/')) {
+                        // Create a fake event object for handleFileSelect
+                        const fakeEvent = {
+                            target: {
+                                files: [file]
+                            }
+                        };
+                        handleFileSelect(fakeEvent);
+                    } else {
+                        alert('Пожалуйста, выберите видео файл!');
+                    }
+                }
+            });
+            
+            // Close profile dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-profile') && !e.target.closest('.profile-dropdown')) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+            
+            // Enter key in auth forms
+            document.getElementById('loginUsername').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+            
+            document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+            
+            document.getElementById('registerUsername').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') register();
+            });
+            
+            document.getElementById('registerPassword').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') register();
+            });
+        }
+        
+        // Initialize the app when page loads
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
